@@ -841,3 +841,15 @@
 - 2026-12-09 22:35 (UTC) WARN:⑪ 擴充籃 Intel 5.2% 2033 失敗 KeyError(沿用上一輪)
 - 2026-12-09 22:35 (UTC) WARN:⑪ 擴充籃 Micron 5.875% 2033 失敗 KeyError(沿用上一輪)
 - 2026-12-09 22:35 (UTC) 2026-12-09 202612 cost=230 點(59.53bp) | G2=True G3=True (vixp=0.85 ratiop=0.06) slow_armed=False | margin=SPIRAL(餘額回撤 -34.3% 水位 p79% 63日 -26.2% 大盤回撤 -22.5%) | TPEX=上櫃回撤 -41.7% 水位 p75% 63日 -32.6% 櫃買回撤 -33.4%;含櫃回撤 -36.2% 63日 -27.9%=SPIRAL | KR=KOFIA 段失敗 ConnectTimeout | JP=買い残 5.32 兆円(2026-11-27)回撤 -24.1% 水位 p75% USDJPY 161.0(2026-12-09)距63日高 +0.0% | RV=20日RV 60% p98%;單日range p74%(2026-12-09) lv2 | VXN 30.5 p91%(2026-12-08) hi=True | 燃料=False(量能 p81%;融資20日 -20.7%;融資峰距今 40 日) 湍流=True(vol60 42% p100%;60日內≥2%下跳 13 次) | 跌幅鬧鐘=True(TAIEX 2日 -0.65%(2026-12-09),門檻 −3%/解除 +2%;到 2026-12-11) | 信用=N/A;擴充籃 20 日:CoreWeave 9.75% 2031-10 +5.4%、CoreWeave 9.625% 2032 -0.1%、CoreWeave 2.875% 2033 可轉債 +5.4%、IREN 1% 2033 可轉債 -4.8%、TeraWulf 零息 2032 可轉債 +10.7%、Core Scientific 零息 2031 可轉債 -0.2%、Oracle 4.7% 2034 -6.0%、Intel 5.2% 2033 -0.5%、Micron 5.875% 2033 -2.2%
+- 2026-12-09 22:41 (UTC) WARN:KOFIA 段失敗 ConnectTimeout(本輪 UNKNOWN)
+- 2026-12-09 22:41 (UTC) WARN:⑪ AI 算力信用段失敗 KeyError(本輪 N/A)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 CoreWeave 9.75% 2031-10 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 CoreWeave 9.625% 2032 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 CoreWeave 2.875% 2033 可轉債 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 IREN 1% 2033 可轉債 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 TeraWulf 零息 2032 可轉債 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 Core Scientific 零息 2031 可轉債 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 Oracle 4.7% 2034 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 Intel 5.2% 2033 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) WARN:⑪ 擴充籃 Micron 5.875% 2033 失敗 KeyError(沿用上一輪)
+- 2026-12-09 22:41 (UTC) 2026-12-09 202612 cost=230 點(59.53bp) | G2=True G3=True (vixp=0.85 ratiop=0.06) slow_armed=False | margin=SPIRAL(餘額回撤 -34.3% 水位 p79% 63日 -26.2% 大盤回撤 -22.5%) | TPEX=上櫃回撤 -41.7% 水位 p75% 63日 -32.6% 櫃買回撤 -33.4%;含櫃回撤 -36.2% 63日 -27.9%=SPIRAL | KR=KOFIA 段失敗 ConnectTimeout | JP=買い残 5.32 兆円(2026-11-27)回撤 -24.1% 水位 p75% USDJPY 161.0(2026-12-09)距63日高 +0.0% | RV=20日RV 60% p98%;單日range p74%(2026-12-09) lv2 | VXN 30.5 p91%(2026-12-08) hi=True | 燃料=False(量能 p81%;融資20日 -20.7%;融資峰距今 40 日) 湍流=True(vol60 42% p100%;60日內≥2%下跳 13 次) | 跌幅鬧鐘=True(TAIEX 2日 -0.65%(2026-12-09),門檻 −3%/解除 +2%;到 2026-12-11) | 信用=N/A;擴充籃 20 日:CoreWeave 9.75% 2031-10 +5.4%、CoreWeave 9.625% 2032 -0.1%、CoreWeave 2.875% 2033 可轉債 +5.4%、IREN 1% 2033 可轉債 -4.8%、TeraWulf 零息 2032 可轉債 +10.7%、Core Scientific 零息 2031 可轉債 -0.2%、Oracle 4.7% 2034 -6.0%、Intel 5.2% 2033 -0.5%、Micron 5.875% 2033 -2.2%

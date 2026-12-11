@@ -361,7 +361,16 @@ try:
             notify('🇰🇷 韓國融資去槓桿跨關卡', f'{"回撤破 -20%" if lv==2 else "回撤破 -10%"}:{kr_detail}')
         kr_level = lv
 except Exception as e:
-    kr_detail = f'KOFIA 段失敗 {type(e).__name__}'
+    # 來源連不上時,帶出歷史裡最後一筆成功值與日期(只供參考,本輪仍為 UNKNOWN)
+    _ok = next((h for h in reversed(hist) if h.get('kr_dd') is not None), None)
+    _last = ''
+    if _ok:
+        _p = f" 水位 p{_ok['kr_lvl_pct']:.0%}" if _ok.get('kr_lvl_pct') is not None else ''
+        _last = f";最後成功 {_ok['date']}:合計回撤 {_ok['kr_dd']:+.1%}{_p} lv{_ok.get('kr_level')}"
+    if isinstance(e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout)):
+        kr_detail = '來源自 2026-11-27 起因對方資安事件無法連線' + _last
+    else:
+        kr_detail = f'KOFIA 段失敗 {type(e).__name__}' + _last
     log_line(f'WARN:KOFIA 段失敗 {type(e).__name__}(本輪 UNKNOWN)')
 
 # ---------- ⑤ 日本槓桿+USDJPY(JPX 週頻+FRED/Yahoo;context 非訊號) ----------

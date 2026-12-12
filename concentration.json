@@ -1,19 +1,19 @@
 {
  "spec_version": 1,
  "spec": "liq>=30000000 / 5分位 / 動能窗=3個月 / 產業=security_categories(as-of 今日快照,歷史為回溯貼標)",
- "updated": "2026-12-04",
+ "updated": "2026-12-11",
  "note": "描述卡非預測器,不可用於調整曝險",
  "latest": {
   "month": "2026-12",
-  "asof": "2026-12-04",
-  "n": 934,
-  "q5_qtr_median": 6.16,
-  "q5_hhi": 0.077,
-  "q5_top3_share": 38.0,
+  "asof": "2026-12-11",
+  "n": 933,
+  "q5_qtr_median": 5.76,
+  "q5_hhi": 0.0755,
+  "q5_top3_share": 37.4,
   "q5_top_industry": "fixed_income_etf",
   "q5_qtr_median_pct": 0.012,
-  "q5_hhi_pct": 0.333,
-  "q5_top3_share_pct": 0.395,
+  "q5_hhi_pct": 0.321,
+  "q5_top3_share_pct": 0.37,
   "on": false
  },
  "history": [
@@ -456,7 +456,7 @@
    "q5_top_industry": "半導體業",
    "q5_qtr_median_pct": 0.753,
    "q5_hhi_pct": 0.444,
-   "q5_top3_share_pct": 0.37,
+   "q5_top3_share_pct": 0.383,
    "on": false
   },
   {
@@ -702,7 +702,7 @@
    "q5_top3_share": 33.8,
    "q5_top_industry": "半導體業",
    "q5_qtr_median_pct": 0.506,
-   "q5_hhi_pct": 0.321,
+   "q5_hhi_pct": 0.333,
    "q5_top3_share_pct": 0.21,
    "on": false
   },
@@ -781,7 +781,7 @@
    "q5_top_industry": "電子零組件業",
    "q5_qtr_median_pct": 0.259,
    "q5_hhi_pct": 0.358,
-   "q5_top3_share_pct": 0.383,
+   "q5_top3_share_pct": 0.395,
    "on": false
   },
   {
@@ -1059,15 +1059,15 @@
   },
   {
    "month": "2026-12",
-   "asof": "2026-12-04",
-   "n": 934,
-   "q5_qtr_median": 6.16,
-   "q5_hhi": 0.077,
-   "q5_top3_share": 38.0,
+   "asof": "2026-12-11",
+   "n": 933,
+   "q5_qtr_median": 5.76,
+   "q5_hhi": 0.0755,
+   "q5_top3_share": 37.4,
    "q5_top_industry": "fixed_income_etf",
    "q5_qtr_median_pct": 0.012,
-   "q5_hhi_pct": 0.333,
-   "q5_top3_share_pct": 0.395,
+   "q5_hhi_pct": 0.321,
+   "q5_top3_share_pct": 0.37,
    "on": false
   }
  ]

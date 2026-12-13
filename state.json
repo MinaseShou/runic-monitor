@@ -6001,12 +6001,12 @@
    "py_gate_until": "2026-12-18",
    "py_ret2": -0.0471,
    "maint": 149.89,
-   "crwv_ytm": null,
-   "crwv_px": null,
-   "crwv_chg20": null,
-   "nbis_px": null,
-   "nbis_chg20": null,
-   "credit_date": null
+   "crwv_ytm": 16.9,
+   "crwv_px": 78.725,
+   "crwv_chg20": 0.74,
+   "nbis_px": 61.05,
+   "nbis_chg20": -0.1703,
+   "credit_date": "2026-12-11"
   }
  ],
  "last": {
@@ -6067,12 +6067,12 @@
   "py_gate_until": "2026-12-18",
   "py_ret2": -0.0471,
   "maint": 149.89,
-  "crwv_ytm": null,
-  "crwv_px": null,
-  "crwv_chg20": null,
-  "nbis_px": null,
-  "nbis_chg20": null,
-  "credit_date": null,
+  "crwv_ytm": 16.9,
+  "crwv_px": 78.725,
+  "crwv_chg20": 0.74,
+  "nbis_px": 61.05,
+  "nbis_chg20": -0.1703,
+  "credit_date": "2026-12-11",
   "slow_armed": false
  },
  "jp_hist": {
@@ -8437,6 +8437,10 @@
    [
     "2026-12-03",
     16.87
+   ],
+   [
+    "2026-12-11",
+    16.9
    ]
   ],
   "nbis_px": [
@@ -8727,6 +8731,10 @@
    [
     "2026-12-03",
     65.62
+   ],
+   [
+    "2026-12-11",
+    61.05
    ]
   ],
   "basket": [
@@ -8735,99 +8743,99 @@
     "name": "CoreWeave 9.75% 2031-10",
     "isin": "USU2069EAC40",
     "kind": "bond",
-    "px": 77.38,
-    "date": "2026-12-03",
-    "ytm": 14.8,
-    "chg1": -0.0024,
-    "chg20": 0.054
+    "px": 77.27,
+    "date": "2026-12-11",
+    "ytm": 14.82,
+    "chg1": -0.0118,
+    "chg20": -0.0239
    },
    {
     "group": "算力",
     "name": "CoreWeave 9.625% 2032",
     "isin": "USU2069EAE06",
     "kind": "bond",
-    "px": 78.0,
-    "date": "2026-12-03",
-    "ytm": 16.74,
-    "chg1": -0.0055,
-    "chg20": -0.0006
+    "px": 77.72,
+    "date": "2026-12-11",
+    "ytm": 16.78,
+    "chg1": -0.0145,
+    "chg20": -0.0106
    },
    {
     "group": "算力",
     "name": "CoreWeave 2.875% 2033 可轉債",
     "isin": "US21873SAL25",
     "kind": "cb",
-    "px": 72.93,
-    "date": "2026-12-03",
+    "px": 67.42,
+    "date": "2026-12-11",
     "ytm": null,
-    "chg1": 0.0111,
-    "chg20": 0.0539
+    "chg1": -0.0366,
+    "chg20": -0.0434
    },
    {
     "group": "算力",
     "name": "IREN 1% 2033 可轉債",
     "isin": "US46270CAL37",
     "kind": "cb",
-    "px": 43.65,
-    "date": "2026-12-03",
+    "px": 40.47,
+    "date": "2026-12-11",
     "ytm": null,
-    "chg1": 0.0102,
-    "chg20": -0.0482
+    "chg1": -0.0136,
+    "chg20": -0.0932
    },
    {
     "group": "算力",
     "name": "TeraWulf 零息 2032 可轉債",
     "isin": "US88080TAE47",
     "kind": "cb",
-    "px": 98.35,
-    "date": "2026-12-03",
+    "px": 82.96,
+    "date": "2026-12-11",
     "ytm": null,
-    "chg1": 0.0242,
-    "chg20": 0.1072
+    "chg1": -0.0303,
+    "chg20": -0.1015
    },
    {
     "group": "算力",
     "name": "Core Scientific 零息 2031 可轉債",
     "isin": "US21874AAE64",
     "kind": "cb",
-    "px": 102.04,
-    "date": "2026-12-03",
+    "px": 98.46,
+    "date": "2026-12-11",
     "ytm": null,
-    "chg1": 0.0073,
-    "chg20": -0.0016
+    "chg1": -0.0128,
+    "chg20": -0.0406
    },
    {
     "group": "資料中心買家",
     "name": "Oracle 4.7% 2034",
     "isin": "US68389XCT00",
     "kind": "bond",
-    "px": 77.09,
-    "date": "2026-12-03",
-    "ytm": 8.93,
-    "chg1": -0.0068,
-    "chg20": -0.0603
+    "px": 76.64,
+    "date": "2026-12-11",
+    "ytm": 8.98,
+    "chg1": 0.0031,
+    "chg20": -0.05
    },
    {
     "group": "晶片對照",
     "name": "Intel 5.2% 2033",
     "isin": "US458140CG35",
     "kind": "bond",
-    "px": 94.895,
-    "date": "2026-12-03",
-    "ytm": 6.35,
-    "chg1": 0.0038,
-    "chg20": -0.005
+    "px": 95.115,
+    "date": "2026-12-11",
+    "ytm": 6.23,
+    "chg1": 0.0002,
+    "chg20": 0.0007
    },
    {
     "group": "晶片對照",
     "name": "Micron 5.875% 2033",
     "isin": "US595112CB74",
     "kind": "bond",
-    "px": 99.37,
-    "date": "2026-12-03",
-    "ytm": 6.04,
-    "chg1": -0.001,
-    "chg20": -0.0221
+    "px": 99.91,
+    "date": "2026-12-11",
+    "ytm": 5.94,
+    "chg1": 0.0027,
+    "chg20": -0.0052
    }
   ]
  }

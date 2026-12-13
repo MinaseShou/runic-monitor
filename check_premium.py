@@ -549,14 +549,53 @@ CRWV_BOND = ('USU2069EAB66', 9.0, pd.Timestamp('2031-02-01'))   # CoreWeave 9.00
 NBIS_BOND = 'US63954QAQ91'                                       # Nebius 4.50% 2034-02 可轉債(2026-08 發行,轉換價 $324.65)
 
 
+_onv_hist_off = None   # 日線端點本輪第一次被拒時的錯誤(例:'HTTP 429 eod_history');有值就不再打日線
+
+
+def onvista_get(path, **params):
+    r = requests.get(f'{ONV}/{path}', headers=UA, timeout=30, params=params)
+    if r.status_code != 200:   # 錯誤時回的是 errorMessage/statusCode 的 JSON,不檢查會在取欄位時變成 KeyError
+        raise RuntimeError(f"HTTP {r.status_code} {path.rsplit('/', 1)[-1]}")
+    return r.json()
+
+
 def onvista_closes(isin, with_snap=False):
-    s = requests.get(f'{ONV}/bonds/ISIN:{isin}/snapshot', headers=UA, timeout=30).json()
+    """一年日收盤序列。日線端點不通時(2026-12 起一律回 429,快照正常)只回快照的最新一筆,
+    一年序列由呼叫端接上一輪存下的;每輪只試一次日線,端點恢復就自動回到整段重抓。"""
+    global _onv_hist_off
+    s = onvista_get(f'bonds/ISIN:{isin}/snapshot')
     q = next((x for x in s['quoteList']['list'] if x['market']['codeMarket'] == '_FRA'), s['quote'])
-    h = requests.get(f"{ONV}/instruments/BOND/{s['instrument']['entityValue']}/eod_history", headers=UA, timeout=30,
-                     params={'idNotation': q['market']['idNotation'], 'range': 'Y1',
-                             'startDate': str((today - pd.Timedelta(days=365)).date())}).json()
-    c = pd.Series(h['last'], index=pd.to_datetime(h['datetimeLast'], unit='s').normalize()).dropna()
+    idn = q['market']['idNotation']
+    if not _onv_hist_off:
+        try:
+            h = onvista_get(f"instruments/BOND/{s['instrument']['entityValue']}/eod_history", idNotation=idn, range='Y1',
+                            startDate=str((today - pd.Timedelta(days=365)).date()))
+            c = pd.Series(h['last'], index=pd.to_datetime(h['datetimeLast'], unit='s').normalize()).dropna()
+            return (c, s) if with_snap else c
+        except RuntimeError as e:
+            _onv_hist_off = str(e)
+            log_line(f'WARN:⑪ onvista 日線 {e},本輪改用快照最新價')
+    if with_snap and s['quote']['market']['idNotation'] != idn:
+        # 快照預設市場不是法蘭克福:指定報價來源再抓一次,quote 與 cnPerformance(1 日/4 週漲跌)才是法蘭克福的
+        s = onvista_get(f'bonds/ISIN:{isin}/snapshot', idNotation=idn)
+        q = s['quote']
+    c = pd.Series([q['last']], index=[pd.Timestamp(q['datetimeLast'][:10])])
     return (c, s) if with_snap else c
+
+
+def _with_prev(key, new):
+    """日線不通時:上一輪存下的序列接上這一輪的新點(同日覆蓋)。"""
+    prev = credit.get(key) or []
+    old = pd.Series([v for _, v in prev], index=pd.to_datetime([d for d, _ in prev]), dtype=float)
+    return pd.concat([old[old.index < new.index[0]], new]).iloc[-260:]
+
+
+def _ref20(s):
+    """20 個交易日前的值。逐日累積的序列可能缺日,改取 28 個日曆日前最近一筆(離太遠就不算)。"""
+    if not _onv_hist_off:
+        return s.iloc[-21] if len(s) > 20 else None
+    r = s[:s.index[-1] - pd.Timedelta(days=28)]
+    return r.iloc[-1] if len(r) and (s.index[-1] - r.index[-1]).days <= 35 else None
 
 
 def bond_ytm(px, cpn, mat, asof):
@@ -582,9 +621,12 @@ credit_detail = 'N/A'
 try:
     _cs, _ns = onvista_closes(CRWV_BOND[0]), onvista_closes(NBIS_BOND)
     _ys = pd.Series({d: bond_ytm(p, CRWV_BOND[1], CRWV_BOND[2], d) for d, p in _cs.items()})
+    if _onv_hist_off:
+        _ys, _ns = _with_prev('crwv_ytm', _ys), _with_prev('nbis_px', _ns)
     crwv_ytm, crwv_px, nbis_px = round(float(_ys.iloc[-1]), 2), float(_cs.iloc[-1]), float(_ns.iloc[-1])
-    crwv_chg20 = round(float(_ys.iloc[-1] - _ys.iloc[-21]), 2) if len(_ys) > 20 else None
-    nbis_chg20 = round(float(_ns.iloc[-1] / _ns.iloc[-21] - 1), 4) if len(_ns) > 20 else None
+    _y20, _n20 = _ref20(_ys), _ref20(_ns)
+    crwv_chg20 = round(float(_ys.iloc[-1] - _y20), 2) if _y20 is not None else None
+    nbis_chg20 = round(float(_ns.iloc[-1] / _n20 - 1), 4) if _n20 is not None else None
     credit_date = str(max(_cs.index[-1], _ns.index[-1]).date())
     credit = {'crwv_ytm': [[str(d.date()), round(float(v), 2)] for d, v in _ys.items()],
               'nbis_px': [[str(d.date()), float(v)] for d, v in _ns.items()]}
@@ -593,7 +635,7 @@ try:
                      + f';Nebius 4.5% 2034 可轉債 {nbis_px:.2f}({_ns.index[-1].date()}'
                      + (f',20 日 {nbis_chg20:+.1%}' if nbis_chg20 is not None else '') + ')')
 except Exception as e:
-    log_line(f'WARN:⑪ AI 算力信用段失敗 {type(e).__name__}(本輪 N/A)')
+    log_line(f'WARN:⑪ AI 算力信用段失敗 {e if isinstance(e, RuntimeError) else type(e).__name__}(本輪 N/A)')
 
 # ⑪ 擴充籃——同樣只記讀值。
 # 一般債的殖利率直接用 onvista 算的;可轉債只看價格(股價跌時轉換權先蒸發,跌幅不全是信用)。漲跌都用價格算。
@@ -614,12 +656,17 @@ for grp, name, isin, kind in CREDIT_BASKET:
     try:
         _c, _s = onvista_closes(isin, with_snap=True)
         ytm = (_s.get('bondsFigures') or {}).get('yieldToMaturity') if kind == 'bond' else None
+        if _onv_hist_off:   # 只有最新一筆:漲跌改讀快照算好的 1 日/4 週(≈20 個交易日)
+            _p = _s.get('cnPerformance') or {}
+            chg1, chg20 = (round(_p[k] / 100, 4) if _p.get(k) is not None else None
+                           for k in ('performanceRelD1', 'performanceRelW4'))
+        else:
+            chg1 = round(float(_c.iloc[-1] / _c.iloc[-2] - 1), 4) if len(_c) > 1 else None
+            chg20 = round(float(_c.iloc[-1] / _c.iloc[-21] - 1), 4) if len(_c) > 20 else None
         basket.append(dict(group=grp, name=name, isin=isin, kind=kind, px=float(_c.iloc[-1]), date=str(_c.index[-1].date()),
-                           ytm=round(float(ytm), 2) if ytm is not None else None,
-                           chg1=round(float(_c.iloc[-1] / _c.iloc[-2] - 1), 4) if len(_c) > 1 else None,
-                           chg20=round(float(_c.iloc[-1] / _c.iloc[-21] - 1), 4) if len(_c) > 20 else None))
+                           ytm=round(float(ytm), 2) if ytm is not None else None, chg1=chg1, chg20=chg20))
     except Exception as e:
-        log_line(f'WARN:⑪ 擴充籃 {name} 失敗 {type(e).__name__}(沿用上一輪)')
+        log_line(f'WARN:⑪ 擴充籃 {name} 失敗 {e if isinstance(e, RuntimeError) else type(e).__name__}(沿用上一輪)')
         if isin in _prev_basket:
             basket.append(_prev_basket[isin])
 credit['basket'] = basket

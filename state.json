@@ -6400,11 +6400,11 @@
   },
   {
    "date": "2026-12-22",
-   "cost": null,
-   "cost_bp": null,
+   "cost": 192.0,
+   "cost_bp": 49.29,
    "cost_est": null,
    "cost_est_bp": null,
-   "contract": null,
+   "contract": "202612W5",
    "vix_p": 0.425,
    "ratio_p": 0.274,
    "G2": false,
@@ -6422,7 +6422,7 @@
    "jp_dd": -0.2411,
    "jp_level": 2,
    "jp_lvl_pct": 0.752,
-   "fx_dd": -0.0033,
+   "fx_dd": -0.0043,
    "fx_level": 0,
    "vxn_p": 0.325,
    "vxn_hi": false,
@@ -6438,7 +6438,7 @@
    "rv_pct": 0.917,
    "range_pct": 0.882,
    "tw_stress": 1,
-   "fuel_turn_pct": 0.722,
+   "fuel_turn_pct": 0.747,
    "fuel_mg20": -0.0226,
    "fuel_lag": 48,
    "fuel_on": false,
@@ -6456,21 +6456,21 @@
    "py_gate_until": null,
    "py_ret2": 0.006,
    "maint": 161.51,
-   "crwv_ytm": 16.44,
-   "crwv_px": 79.92,
-   "crwv_chg20": -0.77,
-   "nbis_px": 65.04,
-   "nbis_chg20": 0.0495,
-   "credit_date": "2026-12-21"
+   "crwv_ytm": 16.13,
+   "crwv_px": 80.655,
+   "crwv_chg20": -0.86,
+   "nbis_px": 63.06,
+   "nbis_chg20": -0.0486,
+   "credit_date": "2026-12-22"
   }
  ],
  "last": {
   "date": "2026-12-22",
-  "cost": null,
-  "cost_bp": null,
+  "cost": 192.0,
+  "cost_bp": 49.29,
   "cost_est": null,
   "cost_est_bp": null,
-  "contract": null,
+  "contract": "202612W5",
   "vix_p": 0.425,
   "ratio_p": 0.274,
   "G2": false,
@@ -6488,7 +6488,7 @@
   "jp_dd": -0.2411,
   "jp_level": 2,
   "jp_lvl_pct": 0.752,
-  "fx_dd": -0.0033,
+  "fx_dd": -0.0043,
   "fx_level": 0,
   "vxn_p": 0.325,
   "vxn_hi": false,
@@ -6504,7 +6504,7 @@
   "rv_pct": 0.917,
   "range_pct": 0.882,
   "tw_stress": 1,
-  "fuel_turn_pct": 0.722,
+  "fuel_turn_pct": 0.747,
   "fuel_mg20": -0.0226,
   "fuel_lag": 48,
   "fuel_on": false,
@@ -6522,12 +6522,12 @@
   "py_gate_until": null,
   "py_ret2": 0.006,
   "maint": 161.51,
-  "crwv_ytm": 16.44,
-  "crwv_px": 79.92,
-  "crwv_chg20": -0.77,
-  "nbis_px": 65.04,
-  "nbis_chg20": 0.0495,
-  "credit_date": "2026-12-21",
+  "crwv_ytm": 16.13,
+  "crwv_px": 80.655,
+  "crwv_chg20": -0.86,
+  "nbis_px": 63.06,
+  "nbis_chg20": -0.0486,
+  "credit_date": "2026-12-22",
   "slow_armed": false
  },
  "jp_hist": {
@@ -7894,10 +7894,6 @@
  "credit": {
   "crwv_ytm": [
    [
-    "2025-12-04",
-    11.65
-   ],
-   [
     "2025-12-05",
     11.65
    ],
@@ -8932,6 +8928,10 @@
    [
     "2026-12-21",
     16.44
+   ],
+   [
+    "2026-12-22",
+    16.13
    ]
   ],
   "nbis_px": [
@@ -9250,6 +9250,10 @@
    [
     "2026-12-21",
     65.04
+   ],
+   [
+    "2026-12-22",
+    63.06
    ]
   ],
   "basket": [
@@ -9258,8 +9262,8 @@
     "name": "CoreWeave 9.75% 2031-10",
     "isin": "USU2069EAC40",
     "kind": "bond",
-    "px": 79.91,
-    "date": "2026-12-21",
+    "px": 79.42,
+    "date": "2026-12-22",
     "ytm": 17.04,
     "chg1": 0.0154,
     "chg20": 0.0365
@@ -9269,8 +9273,8 @@
     "name": "CoreWeave 9.625% 2032",
     "isin": "USU2069EAE06",
     "kind": "bond",
-    "px": 79.73,
-    "date": "2026-12-21",
+    "px": 80.035,
+    "date": "2026-12-22",
     "ytm": 15.92,
     "chg1": 0.0168,
     "chg20": -0.0022
@@ -9280,8 +9284,8 @@
     "name": "CoreWeave 2.875% 2033 可轉債",
     "isin": "US21873SAL25",
     "kind": "cb",
-    "px": 76.46,
-    "date": "2026-12-21",
+    "px": 76.48,
+    "date": "2026-12-22",
     "ytm": null,
     "chg1": 0.0391,
     "chg20": 0.1228
@@ -9291,8 +9295,8 @@
     "name": "IREN 1% 2033 可轉債",
     "isin": "US46270CAL37",
     "kind": "cb",
-    "px": 39.4,
-    "date": "2026-12-21",
+    "px": 40.14,
+    "date": "2026-12-22",
     "ytm": null,
     "chg1": 0.0139,
     "chg20": -0.1244
@@ -9302,8 +9306,8 @@
     "name": "TeraWulf 零息 2032 可轉債",
     "isin": "US88080TAE47",
     "kind": "cb",
-    "px": 88.9,
-    "date": "2026-12-21",
+    "px": 86.19,
+    "date": "2026-12-22",
     "ytm": null,
     "chg1": 0.0306,
     "chg20": -0.0077
@@ -9313,8 +9317,8 @@
     "name": "Core Scientific 零息 2031 可轉債",
     "isin": "US21874AAE64",
     "kind": "cb",
-    "px": 99.82,
-    "date": "2026-12-21",
+    "px": 98.68,
+    "date": "2026-12-22",
     "ytm": null,
     "chg1": 0.0177,
     "chg20": -0.0338
@@ -9324,8 +9328,8 @@
     "name": "Oracle 4.7% 2034",
     "isin": "US68389XCT00",
     "kind": "bond",
-    "px": 78.54,
-    "date": "2026-12-21",
+    "px": 78.34,
+    "date": "2026-12-22",
     "ytm": 8.7,
     "chg1": 0.0046,
     "chg20": -0.0167
@@ -9335,8 +9339,8 @@
     "name": "Intel 5.2% 2033",
     "isin": "US458140CG35",
     "kind": "bond",
-    "px": 94.83,
-    "date": "2026-12-21",
+    "px": 94.7,
+    "date": "2026-12-22",
     "ytm": 6.35,
     "chg1": 0.0003,
     "chg20": -0.0012
@@ -9346,8 +9350,8 @@
     "name": "Micron 5.875% 2033",
     "isin": "US595112CB74",
     "kind": "bond",
-    "px": 99.27,
-    "date": "2026-12-21",
+    "px": 99.325,
+    "date": "2026-12-22",
     "ytm": 6.01,
     "chg1": 0.0005,
     "chg20": -0.0147

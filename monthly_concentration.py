@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""⑧b 集中度(月頻):最近三個月漲最多的那一群,是不是擠在少數產業。
+母體=近 60 日均成交額 >= 3,000 萬;動能=月底往前 3 個月的還原報酬,分 5 組,Q5=最強組。
+指標=Q5 漲幅中位數、產業 HHI、前三產業佔比;前兩項分位都 >= 0.90 時亮。只描述,不預測。
+在本機跑(需要 FinLab),輸出 concentration.json 給 check_premium.py 讀。"""
+import json, os, pathlib, sys
+import pandas as pd, numpy as np
+import finlab
+from finlab import data
+
+OUT = pathlib.Path(__file__).parent / 'concentration.json'
+LIQ_MIN, NQ = 3e7, 5
+# 口徑版本:任何會改變讀值語意的變更(門檻/分位數/動能窗/母體定義)都要 +1,
+# 讀取端(check_premium.py ⑧b)只認 SPEC_VERSION_OK 清單,不認得就標 UNKNOWN 而非照舊解讀。
+# 目的:擋掉「口徑改了但顯示端沒跟著改」的靜默失敗。
+SPEC_VERSION = 1
+
+# 登入:優先用新系統的快取憑證(`python -m finlab login` 寫在 ~/.finlab/credentials.json)。
+# 🔴 launchd 陷阱:無憑證時 finlab.login() 會退回 input() → 無 TTY 下 EOFError,所以要 catch。
+# 🔴 2026-08-01 後 finlab.login(token) 將被移除(DeprecationWarning),故 token 只當 fallback;
+#    屆時若快取憑證也失效,排程會 fail 並發 Basso 通知,需人工跑一次 `python -m finlab login`。
+try:
+    finlab.login()
+except Exception as _e:
+    _tok = os.environ.get('FINLAB_API_TOKEN', '').strip()
+    if not _tok:
+        raise RuntimeError(f'finlab 登入失敗且無 FINLAB_API_TOKEN fallback:{type(_e).__name__}') from _e
+    print(f'[WARN] 快取憑證登入失敗({type(_e).__name__}),改用 token fallback(2026-08-01 後將失效)')
+    finlab.login(_tok)
+adj = pd.DataFrame(data.get('etl:adj_close')); adj.index = pd.to_datetime(adj.index)
+amt = pd.DataFrame(data.get('price:成交金額')); amt.index = pd.to_datetime(amt.index)
+cat = data.get('security_categories').set_index('stock_id')['category']
+
+me = [adj.index[adj.index <= d][-1] for d in adj.resample('ME').last().index if (adj.index <= d).any()]
+me = [d for d in me if d >= pd.Timestamp('2020-01-01')]
+
+rows = []
+for i in range(3, len(me)):
+    d0, dq = me[i], me[i - 3]
+    liq = amt.loc[:d0].tail(60).mean()
+    univ = liq[liq >= LIQ_MIN].index
+    mom = (adj.loc[d0] / adj.loc[dq] - 1).reindex(univ).dropna()
+    if len(mom) < 200:
+        continue
+    q = pd.qcut(mom, NQ, labels=range(1, NQ + 1), duplicates='drop')
+    q5 = mom.index[q == NQ]
+    share = pd.Series([cat.get(s, '?') for s in q5]).value_counts(normalize=True)
+    rows.append(dict(
+        month=d0.strftime('%Y-%m'), asof=str(d0.date()), n=len(mom),
+        q5_qtr_median=round(float(mom[q == NQ].median() * 100), 2),
+        q5_hhi=round(float((share ** 2).sum()), 4),
+        q5_top3_share=round(float(share.head(3).sum() * 100), 1),
+        q5_top_industry=str(share.index[0]),
+    ))
+H = pd.DataFrame(rows)
+
+# 歷史分位(含當期本身,與燃料/湍流旗的 p756 慣例一致:自己也算在母體內)
+for c in ['q5_qtr_median', 'q5_hhi', 'q5_top3_share']:
+    H[c + '_pct'] = [round(float((H[c] <= v).mean()), 3) for v in H[c]]
+
+H['on'] = (H.q5_qtr_median_pct >= 0.90) & (H.q5_hhi_pct >= 0.90)
+last = H.iloc[-1]
+
+payload = {
+    'spec_version': SPEC_VERSION,
+    'spec': f'liq>={LIQ_MIN:.0f} / {NQ}分位 / 動能窗=3個月 / 產業=security_categories(as-of 今日快照,歷史為回溯貼標)',
+    'updated': str(pd.Timestamp(adj.index[-1]).date()),
+    'note': '描述卡非預測器,不可用於調整曝險',
+    'latest': {k: (bool(v) if isinstance(v, (bool, np.bool_)) else v)
+               for k, v in last.to_dict().items()},
+    'history': H.to_dict('records'),
+}
+OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding='utf-8')
+
+print(f"寫入 {OUT.name}  {len(H)} 個月  {H.month.iloc[0]} → {H.month.iloc[-1]}")
+# 注意:last.asof 會撞到 pandas 的 .asof 方法,欄位存取一律用 last['xxx']
+L = last.to_dict()
+print(f"\n最新 {L['month']}(asof {L['asof']}, n={L['n']}):")
+print(f"  Q5 季漲中位   {L['q5_qtr_median']:+7.2f}%  p{L['q5_qtr_median_pct']:.0%}")
+print(f"  Q5 產業 HHI   {L['q5_hhi']:7.4f}  p{L['q5_hhi_pct']:.0%}   (最大產業 {L['q5_top_industry']})")
+print(f"  Q5 前三產業   {L['q5_top3_share']:7.1f}%  p{L['q5_top3_share_pct']:.0%}")
+print(f"  集中度旗      {'🔴 ON' if L['on'] else '⚪ off'}")
+print("\n近 10 個月:")
+print(H.tail(10)[['month','q5_qtr_median','q5_qtr_median_pct','q5_hhi','q5_hhi_pct','q5_top3_share','on']].to_string(index=False))
+print(f"\n史上亮燈月份: {', '.join(H[H.on].month.tolist()) or '(無)'}")

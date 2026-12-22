@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUNIC MONITOR</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --border:rgba(11,11,11,.10); --baseline:#c3c2b7;
+  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --series1:#2a78d6; --track:#f0efec;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --border:rgba(255,255,255,.10); --baseline:#383835;
+  --series1:#3987e5; --track:#2c2c2a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --border:rgba(255,255,255,.10); --baseline:#383835;
+    --series1:#3987e5; --track:#2c2c2a;
+  }
+}
+*{box-sizing:border-box; margin:0}
+body{background:var(--page); color:var(--ink);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;
+  padding:16px; max-width:860px; margin:0 auto}
+header{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:4px 0 14px}
+h1{font-size:20px; letter-spacing:.5px}
+.asof{color:var(--ink2); font-size:13px}
+#themeBtn{margin-left:auto; background:var(--surface); color:var(--ink2);
+  border:1px solid var(--border); border-radius:8px; padding:4px 10px; font-size:13px; cursor:pointer}
+.cards{display:grid; grid-template-columns:1fr; gap:10px}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px}
+.card{min-width:0}
+.bk{overflow-x:auto; margin-top:8px}
+.bk table{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums}
+.bk th,.bk td{padding:4px 6px; text-align:right; border-bottom:1px solid var(--grid); white-space:nowrap}
+.bk th:first-child,.bk td:first-child{text-align:left; white-space:normal}
+.bk th{color:var(--ink2); font-weight:600; font-size:12px}
+.bk td.bg{color:var(--ink2); font-size:12px; padding-top:8px; text-align:left}
+.bk.mdt th,.bk.mdt td{padding:4px 3px; font-size:12px}
+.bk.mdt th:first-child,.bk.mdt td:first-child{white-space:nowrap}
+.card.wide{grid-column:1/-1}
+.flag{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+.flag .name{font-weight:600; font-size:14px}
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600;
+  padding:2px 9px; border-radius:99px; border:1.5px solid}
+.dot{width:8px; height:8px; border-radius:50%}
+.hero{font-size:30px; font-weight:700; line-height:1.15}
+.hero small{font-size:14px; font-weight:400; color:var(--ink2)}
+.sub{color:var(--ink2); font-size:13px; margin-top:2px}
+.sub b{color:var(--ink); font-weight:600}
+.gate{margin-top:10px}
+.gate .lab{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:3px}
+.bar{position:relative; height:10px; background:var(--track); border-radius:5px; overflow:visible}
+.bar .fill{position:absolute; left:0; top:0; bottom:0; border-radius:5px 0 0 5px}
+.bar .tick{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--baseline)}
+.bar .tick span{position:absolute; top:14px; left:-14px; font-size:10px; color:var(--muted); width:34px; text-align:center}
+.spark{margin-top:10px; position:relative}
+.spark svg{display:block; width:100%; height:52px}
+.spark .cap{font-size:11px; color:var(--muted); margin-top:2px}
+.tip{position:absolute; pointer-events:none; background:var(--ink); color:var(--page);
+  font-size:11px; padding:2px 7px; border-radius:6px; transform:translate(-50%,-135%); white-space:nowrap; display:none; z-index:5}
+footer{color:var(--muted); font-size:12px; margin:18px 4px 8px; line-height:1.7}
+footer ul{margin:6px 0 10px; padding-left:18px}
+footer li{margin:5px 0}
+footer b{color:var(--ink)}
+.err{color:var(--critical); padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>RUNIC MONITOR</h1>
+  <span class="asof" id="asof">載入中…</span>
+  <button id="themeBtn">深/淺</button>
+</header>
+<div class="cards" id="cards"></div>
+<footer>
+  這一頁只描述市場現在的狀態,不預測漲跌,也不是投資建議。
+  <ul>
+    <li><b>① 美國緊張</b>:美國人現在買保險有多貴(VIX)。出事的是亞洲時,它會慢半拍。</li>
+    <li><b>⑦ 科技股波動</b>:同一件事,只看那斯達克(VXN)。</li>
+    <li><b>② 保費</b>:替台股買一份避險要花多少。大跌之前,它常常已經先漲了。</li>
+    <li><b>⑥ 台指波動</b>:台股最近 20 天晃得多厲害。</li>
+    <li><b>③ 台灣融資</b>:大家借了多少錢買股票。過去四次慢慢做頭,融資高點都比大盤早 12～26 天;急跌的時候沒有預警。</li>
+    <li><b>③b 上櫃融資</b>:上櫃常常比上市先出事,分開看。</li>
+    <li><b>③c 維持率</b>:融資買的股票現在值多少,除以借的錢。越低,代表越多人快要被追繳(2026-11-24 起追繳線是 120%)。這裡是用收盤價估的,會比券商算的低一點。</li>
+    <li><b>⑧ 燃料</b>:成交量很大,融資又增加得很快。亮的時候,60 天內碰到急跌的比例約 46%,平常約 26%,所以多半還是沒事。</li>
+    <li><b>⑨ 湍流</b>:過去 60 天晃得多厲害。</li>
+    <li><b>④ 韓國、⑤ 日本</b>:隔壁市場借了多少錢買股票;日本另外看日圓有沒有急升。</li>
+    <li><b>⑪ AI 算力信用</b>:AI 雲端業者借錢要付多少利息。</li>
+  </ul>
+  <b>怎麼讀</b>:「回撤」是比近一年最高點少了多少;「分位」「水位」是在過去的日子裡排第幾,p80 就是比八成的日子高。急跌指收盤比 20 天內的高點低 10% 以上。<br>
+  <b>資料</b>:證交所、櫃買中心、期交所(經 FinMind)、CBOE、KOFIA、JPX、Yahoo、onvista。較早的曲線是事後回填的。
+</footer>
+<script>
+const btn = document.getElementById('themeBtn');
+btn.onclick = () => {
+  const cur = document.documentElement.dataset.theme ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.runicTheme = next;
+  render();
+};
+if (localStorage.runicTheme) document.documentElement.dataset.theme = localStorage.runicTheme;
+
+const S = { good:'--good', warn:'--warn', serious:'--serious', critical:'--critical' };
+const GLYPH = { good:'●', warn:'▲', serious:'▲', critical:'■' };
+let DATA = null, BACKFILL = null;
+
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function pct(x, d=1){ return x==null ? '—' : (x*100).toFixed(d)+'%'; }
+function badge(state, label){
+  const c = css(S[state]);
+  return `<span class="badge" style="border-color:${c};color:${c}"><span class="dot" style="background:${c}"></span>${GLYPH[state]} ${label}</span>`;
+}
+function gateBar(value, gates, min, fmt){
+  // value/gates 皆為負向深度(取絕對值畫進度);gates=[{at,lab}]
+  const W = Math.abs(min);
+  const fillPct = Math.min(100, Math.abs(Math.min(value,0)) / W * 100);
+  const lv = gates.filter(g => Math.abs(value) >= Math.abs(g.at)).length;
+  const color = css(lv >= 2 ? '--critical' : lv === 1 ? '--serious' : '--series1');
+  const ticks = gates.map(g =>
+    `<div class="tick" style="left:${Math.abs(g.at)/W*100}%"><span>${g.lab}</span></div>`).join('');
+  return `<div class="gate"><div class="lab"><span>${fmt}</span><span>現值 ${pct(value)}</span></div>
+    <div class="bar"><div class="fill" style="width:${fillPct}%;background:${color}"></div>${ticks}</div></div>`;
+}
+function spark(id, pts, fmt){
+  const el = document.getElementById(id);
+  if (!el || pts.length < 2) return;
+  const vals = pts.map(p => p.v), W = el.clientWidth || 300, H = 52, P = 4;
+  const mn = Math.min(...vals), mx = Math.max(...vals), rg = (mx-mn) || 1;
+  const X = i => P + i*(W-2*P)/(pts.length-1);
+  const Y = v => H-P - (v-mn)/rg*(H-2*P);
+  const path = pts.map((p,i) => `${i?'L':'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const last = pts[pts.length-1];
+  el.querySelector('svg').innerHTML =
+    `<line x1="0" y1="${H-1}" x2="${W}" y2="${H-1}" stroke="${css('--grid')}"/>
+     <path d="${path}" fill="none" stroke="${css('--series1')}" stroke-width="2" stroke-linejoin="round"/>
+     <circle cx="${X(pts.length-1)}" cy="${Y(last.v)}" r="3.5" fill="${css('--series1')}"/>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.round((e.clientX-r.left-P) / ((W-2*P)/(pts.length-1)));
+    if (i < 0 || i >= pts.length) return;
+    tip.style.display = 'block';
+    tip.style.left = (X(i)/W*100)+'%';
+    tip.style.top = (Y(pts[i].v))+'px';
+    tip.textContent = `${pts[i].d} ${fmt(pts[i].v)}`;
+  };
+  svg.onmouseleave = () => tip.style.display = 'none';
+}
+
+function maintDepthTable(){           // ③c 維持率跌破 140 的歷史 10 段(靜態;由淺到深)
+  const R = [['2018-10-26',139.8,0.0,-1.1,4.3],['2022-07-01',139.5,-1.8,-9.3,-1.4],['2011-08-08',139.0,-0.7,-11.6,1.3],['2009-01-20',138.1,0.0,0.0,38.5],['2022-09-28',137.5,-5.9,-5.9,7.4],['2015-08-24',135.8,0.0,0.0,15.0],['2011-08-19',135.2,-6.0,-9.3,2.4],['2020-03-17',134.8,-7.8,-7.8,21.5],['2011-11-21',131.8,-5.8,-5.8,13.6],['2025-04-08',130.0,-5.8,-5.8,24.8]];
+  const p = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+  const rows = R.map(r => `<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${p(r[2])}</td><td>${p(r[3])}</td><td>${p(r[4])}</td></tr>`).join('');
+  return `<div class="bk mdt"><table><tr><th>跌破日</th><th>谷底</th><th>段內再跌</th><th>120日低</th><th>60日後</th></tr>${rows}</table></div>
+    <div class="sub">歷史上還會跌多少:從跌破 140 那天的收盤起算(加權報酬指數)。段內(到回到 150 以上為止)再跌中位 −3.8%、最深 −7.8%;120日低(之後 120 個交易日內的最低點)中位 −5.8%、最深 −11.6%。2011、2022 是同一波裡多次跌破,後面還有更低點。</div>`;
+}
+
+function basketTable(B){               // ⑪ 擴充籃:一般債看殖利率,可轉債只看價格;漲跌一律用價格
+  if (!B.length) return '';
+  const p = v => v == null ? '—' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  let g = '', rows = '';
+  B.forEach(b => {
+    if (b.group !== g) { g = b.group; rows += `<tr><td colspan="5" class="bg">${g}</td></tr>`; }
+    rows += `<tr><td>${b.name}</td><td>${b.px.toFixed(2)}</td><td>${b.ytm == null ? '' : b.ytm.toFixed(1) + '%'}</td><td>${p(b.chg1)}</td><td>${p(b.chg20)}</td></tr>`;
+  });
+  const d = [...new Set(B.map(b => b.date))].sort();
+  return `<div class="bk"><table><tr><th>擴充籃</th><th>價格</th><th>殖利率</th><th>價格 1 日</th><th>價格 20 日</th></tr>${rows}</table></div>
+    <div class="sub">價格與漲跌=onvista 日線最後一筆收盤(${d[0] === d[d.length - 1] ? d[0] : d[0] + '～' + d[d.length - 1]});殖利率=onvista 依最新報價算的(只列一般債);可轉債跌幅含股價下跌造成的轉換權價值流失,不全是信用。德國交易所參考價,成交量多半是 0。</div>`;
+}
+
+function render(){
+  if (!DATA) return;
+  const L = DATA.last, H = DATA.history || [];
+  const hp = k => {                       // 回填序列+live history 以日期合併(live 覆蓋同日)
+    const m = new Map();
+    ((BACKFILL && BACKFILL.series && BACKFILL.series[k]) || []).forEach(([d,v]) => m.set(d, v));
+    H.forEach(h => { if (h[k] != null) m.set(h.date, h[k]); });
+    return [...m.entries()].sort((a,b) => a[0] < b[0] ? -1 : 1).map(([d,v]) => ({ d, v }));
+  };
+  const cs = k => ((DATA.credit || {})[k] || []).map(([d,v]) => ({ d, v }));   // ⑪ 一年序列,每輪整段重抓
+
+  // ① G2
+  const g2s = L.G3 ? 'critical' : L.G2 ? 'warn' : (L.G2 === null ? 'serious' : 'good');
+  const g2l = L.G3 ? '兩項都亮' : L.G2 ? 'ON' : (L.G2 === null ? 'UNKNOWN' : 'OFF');
+  // ② 保費
+  const recent = H.filter(h => h.cost_bp != null).slice(-20);
+  const armDays = (() => { let n=0; for (let i=recent.length-1; i>=0; i--){ if (recent[i].cost_bp <= 10) n++; else break; } return n; })();
+  const slowArmed = !!L.slow_armed;
+  // ③ 台灣
+  const twMap = { NORMAL:'good', WARNING:'serious', SPIRAL:'critical' };
+  const tws = twMap[L.margin] || 'serious';
+  // ④ 韓國 ⑤ 日本
+  const lvMap = l => l >= 2 ? 'critical' : l === 1 ? 'serious' : l === 0 ? 'good' : 'serious';
+
+  document.getElementById('asof').textContent =
+    `資料日 ${L.date}|每交易日 ~15:00 台北自動更新`;
+  document.getElementById('cards').innerHTML = `
+  <div class="card">
+    <div class="flag"><span class="name">① 美國緊張</span>${badge(g2s, g2l)}</div>
+    <div class="hero">${L.vix_p==null?'—':'p'+Math.round(L.vix_p*100)}<small> VIX 一年分位</small></div>
+    <div class="sub">VVIX/VIX ratio 分位 <b>${L.ratio_p==null?'—':'p'+Math.round(L.ratio_p*100)}</b>(門檻:VIX≥p70 或 ratio≤p20)</div>
+    <div class="spark" id="sp_vix"><svg></svg><div class="tip"></div><div class="cap">VIX 分位(近 ${hp('vix_p').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">⑦ 科技股波動</span>${badge(L.vxn_hi ? 'warn' : (L.vxn_hi === false ? 'good' : 'serious'), L.vxn_hi ? 'ON' : (L.vxn_hi === false ? 'OFF' : 'UNKNOWN'))}</div>
+    <div class="hero">${L.vxn_p==null?'—':'p'+Math.round(L.vxn_p*100)}<small> VXN 一年分位${L.vxn==null?'':'(現值 '+L.vxn+')'}</small></div>
+    <div class="sub">門檻:一年分位 ≥p70</div>
+    <div class="spark" id="sp_vxn"><svg></svg><div class="tip"></div><div class="cap">VXN 分位(近 ${hp('vxn_p').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">② 保費</span>${badge(slowArmed?'warn':'good', slowArmed?'便宜':'還不便宜')}</div>
+    <div class="hero">${L.cost_bp!=null?L.cost_bp.toFixed(1):L.cost_est_bp!=null?'≈'+L.cost_est_bp.toFixed(1):'—'}<small> bp(${L.cost!=null?L.cost+' 點':L.cost_est!=null?'約 '+Math.round(L.cost_est)+' 點,估':'—'},${L.contract||''})</small></div>
+    <div class="sub">便宜=連 20 日 ≤10bp,目前連續 <b>${armDays}</b>/20 日</div>
+    <div class="spark" id="sp_cost"><svg></svg><div class="tip"></div><div class="cap">保費 bp(近 ${hp('cost_bp').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">⑥ 台指波動</span>${badge(lvMap(L.tw_stress), L.tw_stress==null?'UNKNOWN':'lv'+L.tw_stress)}</div>
+    <div class="hero">${pct(L.rv20,0)}<small> 20 日年化 RV(TAIEX)</small></div>
+    <div class="sub">RV 分位 <b>${L.rv_pct==null?'—':'p'+Math.round(L.rv_pct*100)}</b>|單日 range 分位 <b>${L.range_pct==null?'—':'p'+Math.round(L.range_pct*100)}</b>(近 3 年)<br>lv1=RV≥p85 或 range≥p95;lv2=RV≥p95 或 range≥p99(門檻沒有回測過)</div>
+    <div class="spark" id="sp_rv"><svg></svg><div class="tip"></div><div class="cap">20 日 RV(近 ${hp('rv20').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">③ 台灣融資</span>${badge(tws, L.margin||'UNKNOWN')}</div>
+    <div class="hero">${pct(L.margin_bal_dd)}<small> 餘額回撤(距 252 日高)${L.margin_date ? '・資料日 '+L.margin_date : ''}</small></div>
+    <div class="sub">水位 <b>${L.margin_lvl_pct==null?'—':'p'+Math.round(L.margin_lvl_pct*100)}</b>(近 3 年)|63 日 <b>${pct(L.margin_chg63)}</b>|大盤回撤 <b>${pct(L.margin_px_dd)}</b><br>SPIRAL=價 &lt;−10% 且(餘額 &lt;−15% 或 63 日 &lt;−10%)<br>全市場維持率 <b style="color:${L.maint==null?'inherit':L.maint<140?'var(--critical)':L.maint<150?'var(--serious)':L.maint<160?'var(--warn)':'var(--good)'}">${L.maint==null?'—':L.maint.toFixed(1)+'%'}</b>(統計線 160/150/140;追繳線 120,2026-11-24 起,原 130)${L.maint!=null&&L.maint<140?'<br>140 以下的深度(過去 10 段):谷底 ≥139 的 3 段,之後 60 日 −1.4%～+4.3%;谷底 ≤136 的 5 段,先再跌 0～−7.8%、之後 60 日 +2.4%～+24.8%;最低紀錄 130.0':''}</div>
+    <div style="display:grid;gap:0 16px;grid-template-columns:1fr 1fr">
+      <div class="spark" id="sp_tw"><svg></svg><div class="tip"></div><div class="cap">餘額回撤 %(近 ${hp('margin_bal_dd').length} 筆)</div></div>
+      <div class="spark" id="sp_maint"><svg></svg><div class="tip"></div><div class="cap">維持率 %(近 ${hp('maint').length} 筆)</div></div>
+    </div>
+    ${L.maint!=null&&L.maint<140?maintDepthTable():''}
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">③b 上櫃融資</span>${badge(twMap[L.margin_all] || 'serious', L.margin_all || 'N/A')}</div>
+    <div class="hero">${pct(L.tp_bal_dd)}<small> 上櫃餘額回撤(距 252 日高)</small></div>
+    <div class="sub">上櫃水位 <b>${L.tp_lvl_pct==null?'—':'p'+Math.round(L.tp_lvl_pct*100)}</b>|上櫃 63 日 <b>${pct(L.tp_chg63)}</b>|櫃買回撤 <b>${pct(L.tp_px_dd)}</b><br>含櫃回撤 <b>${pct(L.all_bal_dd)}</b>|含櫃 63 日 <b>${pct(L.all_chg63)}</b>(含櫃=上市加上櫃,門檻相同)</div>
+    <div class="spark" id="sp_tp"><svg></svg><div class="tip"></div><div class="cap">上櫃餘額回撤 %(近 ${hp('tp_bal_dd').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">⑧ 燃料</span>${badge(L.fuel_on ? 'serious' : (L.fuel_on === false ? 'good' : 'serious'), L.fuel_on ? 'ON 高燃料' : (L.fuel_on === false ? 'OFF' : 'UNKNOWN'))}</div>
+    <div class="hero">${L.fuel_turn_pct==null?'—':'p'+Math.round(L.fuel_turn_pct*100)}<small> 量能 20 日均・近 3 年分位</small></div>
+    <div class="sub">融資 20 日變速 <b>${pct(L.fuel_mg20)}</b>|融資峰距今 <b>${L.fuel_lag==null?'—':L.fuel_lag+' 日'}</b><br>ON=量能 p≥90 且融資 20 日≥+5%</div>
+    <div class="spark" id="sp_fuel"><svg></svg><div class="tip"></div><div class="cap">量能分位(近 ${hp('fuel_turn_pct').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">⑨ 湍流</span>${badge(L.turb_on ? 'serious' : (L.turb_on === false ? 'good' : 'serious'), L.turb_on ? 'ON 顛簸' : (L.turb_on === false ? 'OFF' : 'UNKNOWN'))}</div>
+    <div class="hero">${pct(L.vol60,0)}<small> 60 日年化波動(TAIEX)</small></div>
+    <div class="sub">分位 <b>${L.vol60_pct==null?'—':'p'+Math.round(L.vol60_pct*100)}</b>(近 3 年)|60 日內 ≥2% 下跳 <b>${L.count60==null?'—':L.count60+' 次'}</b><br>ON=分位 ≥p90(⑥ 看 20 天,這裡看 60 天)</div>
+    <div class="spark" id="sp_turb"><svg></svg><div class="tip"></div><div class="cap">vol60 分位(近 ${hp('vol60_pct').length} 筆)</div></div>
+  </div>
+  <div class="card">
+    <div class="flag"><span class="name">④ 韓國融資</span>${badge(lvMap(L.kr_level), L.kr_level==null?'UNKNOWN':'lv'+L.kr_level)}</div>
+    <div class="hero">${pct(L.kr_dd)}<small> 回撤・距 252 日高(KOFIA 日頻)</small></div>
+    <div class="sub">水位 <b>${L.kr_lvl_pct==null?'—':'p'+Math.round(L.kr_lvl_pct*100)}</b>(近 3 年)</div>
+    ${L.kr_dd==null?'':gateBar(L.kr_dd, [{at:-0.10,lab:'−10%'},{at:-0.20,lab:'−20%'}], -0.30, '去槓桿進度')}
+    <div class="spark" id="sp_kr"><svg></svg><div class="tip"></div><div class="cap">回撤 %(近 ${hp('kr_dd').length} 筆)</div></div>
+  </div>
+  <div class="card wide">
+    <div class="flag"><span class="name">⑤ 日本融資與日圓</span>${badge(lvMap(Math.max(L.jp_level??-1, L.fx_level??-1)), `JP lv${L.jp_level??'?'}/FX lv${L.fx_level??'?'}`)}</div>
+    <div class="hero">${pct(L.jp_dd)}<small> 買い残回撤・距 52 週高(JPX 週頻)</small></div>
+    <div class="sub">水位 <b>${L.jp_lvl_pct==null?'—':'p'+Math.round(L.jp_lvl_pct*100)}</b>(近 3 年)</div>
+    ${L.jp_dd==null?'':gateBar(L.jp_dd, [{at:-0.10,lab:'−10%'},{at:-0.20,lab:'−20%'}], -0.30, '日本去槓桿進度')}
+    ${L.fx_dd==null?'':gateBar(L.fx_dd, [{at:-0.03,lab:'−3%'},{at:-0.06,lab:'−6%'}], -0.09, 'USDJPY 距 63 日高(門檻沒有回測過)')}
+    <div style="display:grid;gap:0 16px;grid-template-columns:1fr 1fr">
+      <div class="spark" id="sp_jp"><svg></svg><div class="tip"></div><div class="cap">買い残回撤 %(週頻,近 ${hp('jp_dd').length} 筆)</div></div>
+      <div class="spark" id="sp_fx"><svg></svg><div class="tip"></div><div class="cap">USDJPY 距 63 日高 %(近 ${hp('fx_dd').length} 筆)</div></div>
+    </div>
+  </div>
+  <div class="card wide">
+    <div class="flag"><span class="name">⑪ AI 算力信用(觀察)</span></div>
+    <div class="hero">${L.crwv_ytm==null?'—':L.crwv_ytm.toFixed(1)+'%'}<small> CoreWeave 9% 2031 公司債殖利率(價 ${L.crwv_px==null?'—':L.crwv_px.toFixed(2)}${L.crwv_chg20==null?'':',20 日 '+(L.crwv_chg20>0?'+':'')+L.crwv_chg20.toFixed(1)+'pp'})</small></div>
+    <div class="sub">Nebius 4.5% 2034 可轉債 <b>${L.nbis_px==null?'—':L.nbis_px.toFixed(2)}</b>${L.nbis_chg20==null?'':'(20 日 '+pct(L.nbis_chg20)+')'}|發行價 100、轉換價 $324.65|資料日 ${L.credit_date||'—'}<br>onvista 法蘭克福收盤;殖利率=年複利、到期還 100;只記讀值,不設門檻、不推播(2026-11-04 新增)</div>
+    <div style="display:grid;gap:0 16px;grid-template-columns:1fr 1fr">
+      <div class="spark" id="sp_crwv"><svg></svg><div class="tip"></div><div class="cap">CoreWeave 殖利率 %(近 ${cs('crwv_ytm').length} 筆)</div></div>
+      <div class="spark" id="sp_nbis"><svg></svg><div class="tip"></div><div class="cap">Nebius 可轉債價格(近 ${cs('nbis_px').length} 筆)</div></div>
+    </div>
+    ${basketTable((DATA.credit || {}).basket || [])}
+  </div>
+  `;
+
+  spark('sp_vix', hp('vix_p'), v => 'p'+Math.round(v*100));
+  spark('sp_vxn', hp('vxn_p'), v => 'p'+Math.round(v*100));
+  spark('sp_cost', hp('cost_bp'), v => v.toFixed(1)+'bp');
+  spark('sp_rv', hp('rv20'), v => (v*100).toFixed(1)+'%');
+  spark('sp_tw', hp('margin_bal_dd'), v => (v*100).toFixed(1)+'%');
+  spark('sp_fuel', hp('fuel_turn_pct'), v => 'p'+Math.round(v*100));
+  spark('sp_maint', hp('maint'), v => v.toFixed(1)+'%');
+  spark('sp_turb', hp('vol60_pct'), v => 'p'+Math.round(v*100));
+  spark('sp_tp', hp('tp_bal_dd'), v => (v*100).toFixed(1)+'%');
+  spark('sp_kr', hp('kr_dd'), v => (v*100).toFixed(1)+'%');
+  spark('sp_jp', hp('jp_dd'), v => (v*100).toFixed(1)+'%');
+  spark('sp_fx', hp('fx_dd'), v => (v*100).toFixed(1)+'%');
+  spark('sp_crwv', cs('crwv_ytm'), v => v.toFixed(1)+'%');
+  spark('sp_nbis', cs('nbis_px'), v => v.toFixed(2));
+}
+
+Promise.all([
+  fetch('state.json?t=' + Date.now()).then(r => r.json()),
+  fetch('backfill.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(([s, b]) => { DATA = s; BACKFILL = b; render(); })
+  .catch(e => { document.getElementById('cards').innerHTML =
+    `<div class="err">state.json 載入失敗:${e}</div>`; });
+addEventListener('resize', () => render());
+</script>
+</body>
+</html>

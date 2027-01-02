@@ -1,18 +1,18 @@
 {
  "spec_version": 1,
  "spec": "liq>=30000000 / 5分位 / 動能窗=3個月 / 產業=security_categories(as-of 今日快照,歷史為回溯貼標)",
- "updated": "2026-12-24",
+ "updated": "2026-12-31",
  "note": "描述卡非預測器,不可用於調整曝險",
  "latest": {
   "month": "2026-12",
-  "asof": "2026-12-24",
-  "n": 937,
-  "q5_qtr_median": 8.1,
-  "q5_hhi": 0.0868,
-  "q5_top3_share": 41.5,
+  "asof": "2026-12-31",
+  "n": 918,
+  "q5_qtr_median": 13.57,
+  "q5_hhi": 0.0878,
+  "q5_top3_share": 41.8,
   "q5_top_industry": "fixed_income_etf",
-  "q5_qtr_median_pct": 0.025,
-  "q5_hhi_pct": 0.481,
+  "q5_qtr_median_pct": 0.074,
+  "q5_hhi_pct": 0.506,
   "q5_top3_share_pct": 0.481,
   "on": false
  },
@@ -415,7 +415,7 @@
    "q5_hhi": 0.058,
    "q5_top3_share": 28.9,
    "q5_top_industry": "電子零組件業",
-   "q5_qtr_median_pct": 0.062,
+   "q5_qtr_median_pct": 0.049,
    "q5_hhi_pct": 0.086,
    "q5_top3_share_pct": 0.062,
    "on": false
@@ -754,7 +754,7 @@
    "q5_top3_share": 39.7,
    "q5_top_industry": "半導體業",
    "q5_qtr_median_pct": 0.173,
-   "q5_hhi_pct": 0.494,
+   "q5_hhi_pct": 0.481,
    "q5_top3_share_pct": 0.444,
    "on": false
   },
@@ -792,7 +792,7 @@
    "q5_hhi": 0.0494,
    "q5_top3_share": 26.1,
    "q5_top_industry": "電子零組件業",
-   "q5_qtr_median_pct": 0.074,
+   "q5_qtr_median_pct": 0.062,
    "q5_hhi_pct": 0.025,
    "q5_top3_share_pct": 0.025,
    "on": false
@@ -805,7 +805,7 @@
    "q5_hhi": 0.0435,
    "q5_top3_share": 21.6,
    "q5_top_industry": "半導體業",
-   "q5_qtr_median_pct": 0.037,
+   "q5_qtr_median_pct": 0.025,
    "q5_hhi_pct": 0.012,
    "q5_top3_share_pct": 0.012,
    "on": false
@@ -818,7 +818,7 @@
    "q5_hhi": 0.0518,
    "q5_top3_share": 27.6,
    "q5_top_industry": "電子零組件業",
-   "q5_qtr_median_pct": 0.049,
+   "q5_qtr_median_pct": 0.037,
    "q5_hhi_pct": 0.037,
    "q5_top3_share_pct": 0.037,
    "on": false
@@ -832,7 +832,7 @@
    "q5_top3_share": 43.0,
    "q5_top_industry": "半導體業",
    "q5_qtr_median_pct": 0.321,
-   "q5_hhi_pct": 0.506,
+   "q5_hhi_pct": 0.494,
    "q5_top3_share_pct": 0.531,
    "on": false
   },
@@ -1059,14 +1059,14 @@
   },
   {
    "month": "2026-12",
-   "asof": "2026-12-24",
-   "n": 937,
-   "q5_qtr_median": 8.1,
-   "q5_hhi": 0.0868,
-   "q5_top3_share": 41.5,
+   "asof": "2026-12-31",
+   "n": 918,
+   "q5_qtr_median": 13.57,
+   "q5_hhi": 0.0878,
+   "q5_top3_share": 41.8,
    "q5_top_industry": "fixed_income_etf",
-   "q5_qtr_median_pct": 0.025,
-   "q5_hhi_pct": 0.481,
+   "q5_qtr_median_pct": 0.074,
+   "q5_hhi_pct": 0.506,
    "q5_top3_share_pct": 0.481,
    "on": false
   }
